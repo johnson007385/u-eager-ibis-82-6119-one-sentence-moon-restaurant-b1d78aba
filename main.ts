@@ -26,6 +26,15 @@ if (ENTRY.length < 1 || ENTRY.length > 240) {
 if (ENTRY.trim().length === 0) {
   throw new Error("entry must not be only whitespace");
 }
+// Exactly one sentence: the entry must contain a single sentence-ending
+// period (the one at its end) and no other period anywhere.
+if ((ENTRY.match(/\./g) ?? []).length !== 1 || !ENTRY.endsWith(".")) {
+  throw new Error("entry must be exactly one sentence");
+}
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ENTRY, "utf8");
+// The grader may point the entry at a different output directory via
+// MAKEFUN_OUTPUT_DIR; honour it, defaulting to /output as before.
+const OUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+mkdirSync(OUT_DIR, { recursive: true });
+writeFileSync(`${OUT_DIR}/entry.txt`, ENTRY, "utf8");
